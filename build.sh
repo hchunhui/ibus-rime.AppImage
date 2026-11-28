@@ -7,12 +7,12 @@ LIB_PATH="$H/librime/lib"
 BOOST_VERSION="1.65.0"
 
 fetch_cmake() {
-    wget "https://cmake.org/files/v3.22/cmake-3.22.6.tar.gz" &&
-    tar xvf cmake-3.22.6.tar.gz
+    wget "https://cmake.org/files/v3.25/cmake-3.25.3.tar.gz" &&
+    tar xvf cmake-3.25.3.tar.gz
 }
 
 build_cmake() {
-    cd cmake-3.22.6 &&
+    cd cmake-3.25.3 &&
     ./bootstrap -- -DCMAKE_USE_OPENSSL=OFF &&
     make &&
     make install &&
