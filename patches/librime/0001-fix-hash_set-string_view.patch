@@ -1,0 +1,33 @@
+From 55a5ce4dc080b706ab00bd32259bb6b9a3358def Mon Sep 17 00:00:00 2001
+From: Chunhui He <hchunhui@mail.ustc.edu.cn>
+Date: Sat, 28 Nov 2026 13:13:28 +0000
+Subject: [PATCH] fix hash_set<string_view>
+
+---
+ src/rime/common.h | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/src/rime/common.h b/src/rime/common.h
+index ff458da..f69b3f3 100644
+--- a/src/rime/common.h
++++ b/src/rime/common.h
+@@ -19,6 +19,16 @@
+ #include <utility>
+ #include <vector>
+ #include <deque>
++
++#include <string_view>
++#include <boost/functional/hash.hpp>
++
++namespace std {
++    inline std::size_t hash_value(std::string_view sv) {
++        return boost::hash_range(sv.begin(), sv.end());
++    }
++}
++
+ #include <boost/signals2/connection.hpp>
+ #include <boost/signals2/signal.hpp>
+ #include <boost/unordered_map.hpp>
+-- 
+2.47.3
+
