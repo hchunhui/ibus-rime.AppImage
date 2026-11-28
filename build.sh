@@ -43,6 +43,7 @@ fetch_librime() {
     cd librime &&
     git tag -d latest &&
     patch -p1 < "$H/patches/librime/relocatable-plugins.patch" &&
+    patch -p1 < "$H/patches/librime/0001-Revert-build-raise-minimum-Boost-to-1.83.patch" &&
 
     cd deps &&
         git clone https://github.com/google/snappy.git -b 1.2.2 snappy &&

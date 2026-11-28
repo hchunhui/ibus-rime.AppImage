@@ -1,0 +1,195 @@
+From 0751fe93815999b337ead3c6c744c82c08914707 Mon Sep 17 00:00:00 2001
+From: Chunhui He <hchunhui@mail.ustc.edu.cn>
+Date: Sat, 28 Nov 2026 09:44:51 +0000
+Subject: [PATCH] Revert "build: raise minimum Boost to 1.83"
+
+This reverts commit ecc42fd551a640ec4c82d0eb2d7ec60d542a87d6.
+---
+ .github/workflows/linux-build.yml |  1 +
+ CMakeLists.txt                    | 30 +++++++++++++++++++++++++-----
+ Dockerfile                        |  3 ++-
+ README.md                         |  2 +-
+ src/rime/common.h                 |  1 +
+ src/rime/dict/entry_collector.cc  |  7 +++++++
+ src/rime/dict/entry_collector.h   |  8 ++++++++
+ src/rime/service.cc               |  2 ++
+ 8 files changed, 47 insertions(+), 7 deletions(-)
+
+diff --git a/.github/workflows/linux-build.yml b/.github/workflows/linux-build.yml
+index d082f48..805296e 100644
+--- a/.github/workflows/linux-build.yml
++++ b/.github/workflows/linux-build.yml
+@@ -26,6 +26,7 @@ jobs:
+       CC: ${{ matrix.compiler }}
+       CXX: ${{ matrix.cxx_compiler }}
+       BOOST_ROOT: ${{ github.workspace }}/deps/boost
++      boost_libs: regex
+     
+     steps:
+       - name: Checkout last commit
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ca6500e..6b1cf47 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -110,17 +110,37 @@ function(rime_setup_executable target output_dir)
+   set_target_properties(${target} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${output_dir}")
+ endfunction()
+ 
++set(Boost_USE_STATIC_LIBS ${BUILD_STATIC})
+ set(LevelDb_STATIC ${BUILD_STATIC})
+ set(Marisa_STATIC ${BUILD_STATIC})
+ set(Opencc_STATIC ${BUILD_STATIC})
+ set(YamlCpp_STATIC ${BUILD_STATIC})
+ 
+-find_package(Boost 1.83.0 QUIET CONFIG)
+-if(NOT Boost_FOUND)
+-  find_package(Boost 1.83.0 REQUIRED MODULE)
++set(Boost_USE_MULTITHREADED ON)
++if(MSVC)
++  set(Boost_USE_STATIC_RUNTIME ON)
++endif()
++
++# Prefer BoostConfig; fall back to FindBoost for older installations.
++if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
++  find_package(Boost 1.74.0 QUIET CONFIG COMPONENTS regex)
++  if(NOT Boost_FOUND)
++    find_package(Boost 1.74.0 REQUIRED MODULE COMPONENTS regex)
++  endif()
++else()
++  find_package(Boost 1.77.0 QUIET CONFIG)
++  if(NOT Boost_FOUND)
++    find_package(Boost 1.77.0 MODULE)
++  endif()
++endif()
++if(Boost_FOUND AND NOT Boost_LIBRARIES AND TARGET Boost::regex)
++  set(Boost_LIBRARIES Boost::regex)
++endif()
++if(Boost_FOUND)
++  include_directories(SYSTEM ${Boost_INCLUDE_DIRS})
++  link_directories(${Boost_LIBRARY_DIRS})
++  add_compile_definitions(BOOST_DLL_USE_STD_FS)
+ endif()
+-include_directories(SYSTEM ${Boost_INCLUDE_DIRS})
+-add_compile_definitions(BOOST_DLL_USE_STD_FS)
+ 
+ if(ENABLE_LOGGING)
+   set(RIME_ENABLE_LOGGING 1)
+diff --git a/Dockerfile b/Dockerfile
+index 553105a..3497c81 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -1,4 +1,4 @@
+-FROM debian:13-slim
++FROM debian:12.15-slim
+ 
+ RUN DEBIAN_FRONTEND=noninteractive apt-get update \
+   && apt-get install -y --no-install-recommends \
+@@ -9,6 +9,7 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get update \
+   ninja-build \
+   pkg-config \
+   libboost-dev \
++  libboost-regex-dev \
+   libboost-locale-dev \
+   libgtest-dev \
+   libyaml-cpp-dev \
+diff --git a/README.md b/README.md
+index 696be0b..e38a26b 100644
+--- a/README.md
++++ b/README.md
+@@ -40,7 +40,7 @@ Build dependencies
+ ---
+   - compiler with C++17 support
+   - cmake>=3.25
+-  - libboost>=1.83
++  - libboost>=1.74
+   - libleveldb
+   - libmarisa
+   - libopencc>=1.0.2
+diff --git a/src/rime/common.h b/src/rime/common.h
+index ff458da..f1b6287 100644
+--- a/src/rime/common.h
++++ b/src/rime/common.h
+@@ -19,6 +19,7 @@
+ #include <utility>
+ #include <vector>
+ #include <deque>
++#define BOOST_BIND_NO_PLACEHOLDERS
+ #include <boost/signals2/connection.hpp>
+ #include <boost/signals2/signal.hpp>
+ #include <boost/unordered_map.hpp>
+diff --git a/src/rime/dict/entry_collector.cc b/src/rime/dict/entry_collector.cc
+index fa45d13..2e8a190 100644
+--- a/src/rime/dict/entry_collector.cc
++++ b/src/rime/dict/entry_collector.cc
+@@ -8,7 +8,10 @@
+ #include <fstream>
+ #include <utility>
+ #include <boost/algorithm/string.hpp>
++#include <boost/version.hpp>
++#if BOOST_VERSION >= 108100
+ #include <boost/unordered/unordered_flat_set.hpp>
++#endif
+ #include <rime/algo/strings.h>
+ #include <rime/dict/dict_settings.h>
+ #include <rime/dict/entry_collector.h>
+@@ -71,7 +74,11 @@ struct EntryKey {
+   }
+ };
+ 
++#if BOOST_VERSION >= 108100
+ using SeenSyllableSet = boost::unordered_flat_set<EntryKey>;
++#else
++using SeenSyllableSet = hash_set<EntryKey>;
++#endif
+ 
+ }  // namespace
+ 
+diff --git a/src/rime/dict/entry_collector.h b/src/rime/dict/entry_collector.h
+index 85cbd01..8f8ea65 100644
+--- a/src/rime/dict/entry_collector.h
++++ b/src/rime/dict/entry_collector.h
+@@ -10,11 +10,14 @@
+ #include <deque>
+ #include <queue>
+ #include <string_view>
++#include <boost/version.hpp>
+ #if defined(_MSC_VER)
+ #include <boost/container/deque.hpp>
+ #include <boost/container/options.hpp>
+ #endif
++#if BOOST_VERSION >= 108100
+ #include <boost/unordered/unordered_flat_map.hpp>
++#endif
+ #include <rime/common.h>
+ #include <rime/algo/encoder.h>
+ #include <rime/dict/dictionary.h>
+@@ -41,8 +44,13 @@ struct WordEntries {
+   vector<pair<string, double>> alternative_encodings;
+ };
+ 
++#if BOOST_VERSION >= 108100
+ template <class K, class V>
+ using WordHashMap = boost::unordered_flat_map<K, V>;
++#else
++template <class K, class V>
++using WordHashMap = hash_map<K, V>;
++#endif
+ 
+ using WordMap = WordHashMap<string, WordEntries>;
+ // [ (word, weight), ... ]
+diff --git a/src/rime/service.cc b/src/rime/service.cc
+index f9a12d6..d30f991 100644
+--- a/src/rime/service.cc
++++ b/src/rime/service.cc
+@@ -10,6 +10,8 @@
+ #include <rime/schema.h>
+ #include <rime/service.h>
+ 
++using namespace std::placeholders;
++
+ namespace rime {
+ 
+ Session::Session() {
+-- 
+2.47.3
+
