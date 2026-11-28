@@ -42,12 +42,12 @@ fetch_librime() {
     git clone --shallow-exclude='1.8.0' https://github.com/rime/librime.git &&
     cd librime &&
     git tag -d latest &&
+    git submodule update --init deps/spdlog &&
     patch -p1 < "$H/patches/librime/relocatable-plugins.patch" &&
     patch -p1 < "$H/patches/librime/0001-Revert-build-raise-minimum-Boost-to-1.83.patch" &&
 
     cd deps &&
         git clone https://github.com/google/snappy.git -b 1.2.2 snappy &&
-        git clone https://github.com/google/glog.git -b v0.6.0  glog &&
         git clone https://github.com/google/leveldb.git -b 1.23 leveldb &&
         git clone https://github.com/s-yata/marisa-trie.git -b v0.3.1 marisa-trie &&
         git clone https://github.com/BYVoid/OpenCC.git -b 'ver.1.4.2' opencc &&
@@ -152,7 +152,6 @@ bundle() {
     patch_exe librime/build/bin rime_dict_manager &&
     patch_exe librime/build/bin rime_patch &&
     patch_lib librime/build/lib librime.so.1 &&
-    patch_lib librime/lib libglog.so.1 &&
     patch_plugin librime/build/lib/rime-plugins librime-lua.so &&
     patch_plugin librime/build/lib/rime-plugins librime-octagram.so &&
     patch_plugin librime/build/lib/rime-plugins librime-charcode.so &&

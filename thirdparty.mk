@@ -7,7 +7,7 @@ LIB_DIR = $(THIRD_PARTY_DIR)/lib
 BIN_DIR = $(THIRD_PARTY_DIR)/bin
 SHARE_DIR = $(THIRD_PARTY_DIR)/share
 
-THIRD_PARTY_LIBS = snappy glog leveldb marisa opencc yaml-cpp
+THIRD_PARTY_LIBS = snappy leveldb marisa opencc yaml-cpp
 
 .PHONY: all clean-src $(THIRD_PARTY_LIBS)
 
@@ -15,7 +15,6 @@ all: $(THIRD_PARTY_LIBS)
 
 # note: this won't clean output files under include/, lib/ and bin/.
 clean-src:
-	rm -r $(SRC_DIR)/glog/cmake-build || true
 	rm -r $(SRC_DIR)/googletest/build || true
 	rm -r $(SRC_DIR)/leveldb/build || true
 	rm -r $(SRC_DIR)/marisa-trie/build || true
@@ -39,18 +38,6 @@ snappy:
 	-DBUILD_SHARED_LIBS:BOOL=OFF \
 	-DSNAPPY_BUILD_TESTS:BOOL=OFF \
 	-DSNAPPY_BUILD_BENCHMARKS:BOOL=OFF \
-	-DCMAKE_BUILD_TYPE:STRING="MinSizeRel" \
-	-DCMAKE_INSTALL_PREFIX:PATH="$(THIRD_PARTY_DIR)" \
-	&& cmake --build cmake-build --target install
-
-glog:
-	cd $(SRC_DIR)/glog; \
-	cmake . -Bcmake-build \
-	-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON \
-	-DBUILD_SHARED_LIBS:BOOL=ON \
-	-DBUILD_TESTING:BOOL=OFF \
-	-DWITH_GFLAGS:BOOL=OFF \
-	-DWITH_UNWIND:BOOL=OFF \
 	-DCMAKE_BUILD_TYPE:STRING="MinSizeRel" \
 	-DCMAKE_INSTALL_PREFIX:PATH="$(THIRD_PARTY_DIR)" \
 	&& cmake --build cmake-build --target install
