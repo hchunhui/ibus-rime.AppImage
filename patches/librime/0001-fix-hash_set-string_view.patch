@@ -25,9 +25,9 @@ index ff458da..f69b3f3 100644
 +    }
 +}
 +
+ #define BOOST_BIND_NO_PLACEHOLDERS
  #include <boost/signals2/connection.hpp>
  #include <boost/signals2/signal.hpp>
- #include <boost/unordered_map.hpp>
 -- 
 2.47.3
 

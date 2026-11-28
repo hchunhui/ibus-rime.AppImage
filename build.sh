@@ -44,8 +44,8 @@ fetch_librime() {
     git tag -d latest &&
     git submodule update --init deps/spdlog &&
     patch -p1 < "$H/patches/librime/relocatable-plugins.patch" &&
-    patch -p1 < "$H/patches/librime/0001-fix-hash_set-string_view.patch" &&
     patch -p1 < "$H/patches/librime/0001-Revert-build-raise-minimum-Boost-to-1.83.patch" &&
+    patch -p1 < "$H/patches/librime/0001-fix-hash_set-string_view.patch" &&
 
     cd deps &&
         git clone https://github.com/google/snappy.git -b 1.2.2 snappy &&
