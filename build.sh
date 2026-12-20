@@ -4,7 +4,14 @@ J=1
 H="$PWD"
 INC_PATH="$H/librime/include"
 LIB_PATH="$H/librime/lib"
-BOOST_VERSION="1.65.0"
+
+BOOST_VERSION="1.83.0"
+export CPLUS_INCLUDE_PATH="$H/boost_1_83_0:$CPLUS_INCLUDE_PATH"
+
+fetch_boost() {
+    wget "https://archives.boost.io/release/1.83.0/source/boost_1_83_0.tar.gz"
+    tar xvf boost_1_83_0.tar.gz
+}
 
 fetch_cmake() {
     wget "https://cmake.org/files/v3.25/cmake-3.25.3.tar.gz" &&
@@ -42,10 +49,7 @@ fetch_librime() {
     git clone --shallow-exclude='1.8.0' https://github.com/rime/librime.git &&
     cd librime &&
     git tag -d latest &&
-    git submodule update --init deps/spdlog &&
     patch -p1 < "$H/patches/librime/relocatable-plugins.patch" &&
-    patch -p1 < "$H/patches/librime/0001-Revert-build-raise-minimum-Boost-to-1.83.patch" &&
-    patch -p1 < "$H/patches/librime/0001-fix-hash_set-string_view.patch" &&
 
     cd deps &&
         git clone https://github.com/google/snappy.git -b 1.2.2 snappy &&
@@ -231,6 +235,7 @@ fetch() {
     elif [ -n "${GITHUB_SERVER_URL}" ]; then
 	echo "GitHub Actions build log: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> ci-version
     fi &&
+    fetch_boost &&
     fetch_cmake &&
     fetch_patchelf &&
     fetch_boost_mini &&
