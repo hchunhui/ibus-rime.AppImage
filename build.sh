@@ -86,7 +86,6 @@ build_boost_mini() {
     cd .. &&
     cp -r locale/include/* "$INC_PATH" &&
     cp -r regex/include/* "$INC_PATH" &&
-    cp -r dll/include/* "$INC_PATH" &&
     cp -r ../std/* "$INC_PATH" &&
     popd
 }
