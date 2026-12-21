@@ -42,7 +42,7 @@
 
 ## 内置工具
   除 ibus-rime 本身外，AppImage 文件中还打包了一些相关工具，如：
-  - 东风破配置管理工具：`rime-install`
+  - 东风破配置管理工具：`rime` （仅启动器，二进制需自行下载）
   - 开放中文转换：`opencc` `opencc_dict` `opencc_phrase_extract`
   - librime 工具：`rime_deployer` `rime_dict_manager` `rime_patch`
 
@@ -53,7 +53,7 @@
     ```
     如：
     ```
-    ./ibus-rime-x86_64.AppImage rime-install wubi   # 安装五笔方案
+    ./ibus-rime-x86_64.AppImage rime install wubi   # 安装五笔方案
     ```
 
   - 符号链接：
@@ -63,8 +63,8 @@
     ```
     如：
     ```
-    ln -s ibus-rime-x86_64.AppImage rime-install
-    ./rime-install wubi
+    ln -s ibus-rime-x86_64.AppImage rime
+    ./rime install wubi
     ```
 
   其他可用工具如下查看：

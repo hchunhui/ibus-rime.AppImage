@@ -1,0 +1,9 @@
+#!/bin/sh
+RIME_WORKSPACE="${RIME_WORKSPACE:-${HOME}/.rime}"
+RIME_BIN_DIR="${RIME_BIN_DIR:-${RIME_WORKSPACE}/bin}"
+if [ -x "${RIME_BIN_DIR}/rime" ]; then
+    LD_LIBRARY_PATH="$APPDIR/usr/lib" exec "${RIME_BIN_DIR}/rime" "$@"
+else
+    echo "To install rime-cli:"
+    echo "  curl -fsSL https://raw.githubusercontent.com/rime/plum/master/rime-install | bash"
+fi

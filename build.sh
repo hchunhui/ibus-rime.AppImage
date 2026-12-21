@@ -9,7 +9,7 @@ BOOST_VERSION="1.83.0"
 export CPLUS_INCLUDE_PATH="$H/boost_1_83_0:$CPLUS_INCLUDE_PATH"
 
 fetch_boost() {
-    wget "https://archives.boost.io/release/1.83.0/source/boost_1_83_0.tar.gz"
+    wget "https://archives.boost.io/release/1.83.0/source/boost_1_83_0.tar.gz" &&
     tar xvf boost_1_83_0.tar.gz
 }
 
@@ -31,7 +31,6 @@ fetch_boost_mini() {
     cd boost &&
     git clone -b "boost-$BOOST_VERSION" --depth=1 https://github.com/boostorg/locale.git &&
     git clone -b "boost-$BOOST_VERSION" --depth=1 https://github.com/boostorg/regex.git &&
-    git clone -b "boost-1.82.0" --depth=1 https://github.com/boostorg/dll.git &&
     popd
 }
 
@@ -170,11 +169,6 @@ bundle() {
     mkdir -p AppDir/usr/share/ibus-rime &&
     cp -r ibus-rime/icons AppDir/usr/share/ibus-rime/ &&
 
-    mkdir -p AppDir/usr/plum &&
-    cd plum && (git archive master | tar -xv -C ../AppDir/usr/plum) && cd .. &&
-    cd AppDir/usr/plum && patch -p1 < "$H/patches/plum/0001-relocatable-plum.patch" && cd ../../.. &&
-    cd AppDir/usr/bin && ln -s ../plum/rime-install rime-install && cd ../../.. &&
-
     echo -e -n '#!/bin/sh\ncat << '"'EOF'"'\nPackaged by ' > version &&
     cat appimagetool-version >> version &&
     cat ci-version >> version &&
@@ -185,6 +179,7 @@ bundle() {
     echo 'EOF' >> version &&
     chmod +x version &&
     cp version AppDir/usr/bin &&
+    cp tools/rime AppDir/usr/bin &&
     gcc -O2 -o AppDir/usr/lib/exec0 tools/exec0.c
 }
 
